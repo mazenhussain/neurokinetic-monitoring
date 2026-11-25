@@ -32,7 +32,7 @@ Several humans **and** several agents work in this repo at the same time. Your j
 - Commit secrets, `.env` files, credentials, real patient/participant data, or large binaries.
 - Paste confidential sponsor or patient data into prompts, logs, or external services.
 - Disable tests, linters, CI checks, or pre-commit hooks to make something pass.
-- Modify `CONTRIBUTING.md`, `AGENTS.md`, CI config, or branch protection unless the issue is explicitly about that.
+- Modify `CONTRIBUTING.md`, `AGENTS.md`, CI config, or repository settings unless the issue is explicitly about that.
 
 ## Finishing
 
