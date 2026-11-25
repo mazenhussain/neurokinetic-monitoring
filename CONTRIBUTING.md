@@ -55,7 +55,7 @@ All work starts from an issue. No issue, no branch.
 
 ## 3. Branching
 
-- **`main` is always deployable/demo-able.** It is protected: no direct pushes, PR + 1 approval + passing CI required.
+- **`main` is always deployable/demo-able.** `main` is not protected on GitHub, so this is a team rule: never push directly to `main`. Every change goes in through a PR with 1 approval and passing CI.
 - **One branch per issue**, branched from the latest `main`.
 - **Naming:** `<type>/<issue#>-<short-kebab-description>`
 
