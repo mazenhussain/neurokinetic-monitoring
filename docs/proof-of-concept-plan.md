@@ -15,12 +15,12 @@ Working revision for team review. Values marked *provisional* are engineering ta
 
 1. Continuous wrist-down capture from an Apple Watch, streamed live to a dashboard.
 2. Live classification that responds to tremor-like motion and **stays negative** during typing, reaching, waving, walking and other ordinary tasks.
-3. Frequency accuracy against an **independent ground truth** (a mechanical rig at known frequencies).
+3. Frequency accuracy against **known frequencies**: synthetic signals with an exact answer, and metronome-paced motion on a real wrist.
 4. Data-quality handling: gaps, delays and interruptions are flagged, never hidden.
 5. Session summaries using the **tremor fraction** and **coverage** definitions from PR2, so the PoC is direct evidence for our design inputs.
 6. An exploratory run on **PADS**, a public dataset recorded with Apple Watches from people with Parkinson's, to show the pipeline on real patient recordings.
 
-**What we will not claim.** The PoC detects *tremor-like periodic motion* imitated by team members or produced by a rig. It does not diagnose Parkinson's, measure clinical severity or show any benefit to patients. The video and slides will say this explicitly (risk R-01).
+**What we will not claim.** The PoC detects *tremor-like periodic motion* imitated by team members or generated synthetically. It does not diagnose Parkinson's, measure clinical severity or show any benefit to patients. The video and slides will say this explicitly (risk R-01).
 
 ---
 
@@ -54,7 +54,7 @@ Each decision below is recorded in the Decision record (§12) so the reasoning a
 - **Sensors.** `CMMotionManager` device motion at a 0.01 s interval, recording `rotationRate` (converted to deg/s), `userAcceleration` (g), `gravity` (g, used to report wrist orientation) and the sensor `timestamp`. Each session records a wall-clock anchor at Start so sensor time can be mapped to real time. Also record the delivered sample rate.
 - **Batching and transport.** Send batches about every 250 ms (about 25 samples) with `WCSession.sendMessageData` while the phone is reachable. Each batch carries the session UUID, a sequence number, the first and last sample timestamps and the sample count.
 - **Local record.** The Watch writes every sample to a local session file. On Stop it sends an `end` event with the total sample count and a checksum, then queues the complete file with `transferFile`. The server uses that file to fill any gaps the live stream missed (§3.3).
-- **Controls.** Start, Stop, and a task-label picker (Rest, Posture, Activity, Rig), echoed from the dashboard. Stop ends sensor capture and the workout session immediately, flushes the last batch and closes the session.
+- **Controls.** Start, Stop, and a task-label picker (Rest, Posture, Activity), echoed from the dashboard. Stop ends sensor capture and the workout session immediately, flushes the last batch and closes the session.
 - **Later option.** `CMBatchedSensorManager` (watchOS 10+, requires a workout session) offers 200 Hz device motion delivered in roughly 1 s batches. Evaluate it in Winter for closer parity with the 208 Hz `features.c` configuration.
 
 ### 3.2 iPhone relay app (SwiftUI)
@@ -84,7 +84,7 @@ Each decision below is recorded in the Decision record (§12) so the reasoning a
 - **Spectrum panel:** summed gyroscope power from 0 to 15 Hz, with the 3.5–7.5 Hz band shaded, the peak marked and the concentration band drawn. This shows *why* a window was or wasn't detected, which is the most persuasive part of the video.
 - **Status card:** state, estimated frequency, in-band amplitude (deg/s), and quality indicators (delivered rate, largest gap, transport delay).
 - **Window timeline:** one coloured cell per non-overlapping window (detected, not detected, movement, invalid). This previews the daily timeline planned for Winter.
-- **Task label control:** the current label (Rest, Posture, Activity, Rig) is stored with every window (DI-04).
+- **Task label control:** the current label (Rest, Posture, Activity) is stored with every window (DI-04).
 - **Session summary** after Stop (§4.4).
 - A **Replay** badge is shown during replay, along with the configuration hash and analysis version.
 
@@ -168,9 +168,9 @@ Computed on non-overlapping 4 s windows, separately for each task label (no pool
 |---|---|---|---|
 | PoC-R1 | **Continuity:** a 60-minute wrist-down session keeps streaming until Stop. At least 99.5% of expected samples arrive live and 100% after reconciliation. No suspension across 5 Start/Stop cycles. | DI-03, R-01 | §5.3 T1 |
 | PoC-R2 | **Latency:** wrist motion appears on the chart within 1.0 s (95th percentile). The first classification appears within 5 s of the first sample. | DI-01 | §5.3 T2 |
-| PoC-R3 | **Frequency accuracy:** absolute error ≤ 0.25 Hz for every rig frequency from 3.5 to 7.5 Hz, including between-bin frequencies. | DI-02 | §5.3 T3 |
-| PoC-R4 | **Sensitivity:** at least 90% of valid windows detected during rig oscillation at or above the amplitude threshold, and during imitated tremor. | DI-02 | §5.3 T3, T4 |
-| PoC-R5 | **Specificity:** at most 5% of valid windows detected during each ordinary-movement task and at rest. Every out-of-band rig frequency (2, 9 and 10 Hz) is rejected. | DI-02, R-01 | §5.3 T3, T5 |
+| PoC-R3 | **Frequency accuracy:** absolute error ≤ 0.25 Hz for every synthetic frequency from 3.5 to 7.5 Hz, including between-bin frequencies. Agreement with the metronome during imitated tremor is reported, with no limit set, because human pacing varies. | DI-02 | §5.3 T3, T4 |
+| PoC-R4 | **Sensitivity:** at least 90% of valid windows detected for synthetic in-band signals at or above the amplitude threshold, and during imitated tremor. | DI-02 | §5.3 T3, T4 |
+| PoC-R5 | **Specificity:** at most 5% of valid windows detected during each ordinary-movement task and at rest. Every out-of-band synthetic frequency (2, 9 and 10 Hz) is rejected. | DI-02, R-01 | §5.3 T3, T5 |
 | PoC-R6 | **Data quality:** 100% of windows containing an injected gap over 50 ms are flagged invalid. No invalid window displays a frequency. The coverage denominator excludes every gap. | DI-01, DI-03 | §5.3 T6 |
 | PoC-R7 | **Integrity:** duplicated, reordered and retried batches leave sample counts unchanged. Live and reconciled counts agree after Stop. Replay and CLI reproduce every live window decision exactly. | DI-01 | §5.3 T7 |
 | PoC-R8 | **Labels:** every window carries its task label, and summaries never pool across labels. | DI-04 | §5.3 T7 |
@@ -181,10 +181,11 @@ Computed on non-overlapping 4 s windows, separately for each task label (no pool
 
 ### 5.2 Ground truth
 
-- **Mechanical rig (primary ground truth).** A digital servo, driven by an Arduino, rocks a forearm mock (3D-printed or PVC with a foam wrist) with the Watch strapped on, rotating about the forearm axis.
-  - Settings: 2, 3.5, 4.0, 4.3, 5.0, 5.7, 6.0, 7.0, 7.5, 9 and 10 Hz, each at two amplitudes, one near *T_amp* and one at about 3 × *T_amp*.
-  - The frequency is verified independently by counting frames in 240 fps phone video, plus a reference IMU (for example an MPU-6050 at 1 kHz) if one is available.
-  - Ask the 4F lab coordinator about a vibration shaker as an alternative. This follows Dr. Smith's rig suggestion.
+- **Synthetic signals (exact frequency truth).** Generated gyroscope recordings in the same format the Watch produces, replayed through the full analysis path. The frequency is known exactly, so this is where PoC-R3's 0.25 Hz limit is checked.
+  - Frequencies: 2, 3.5, 4.0, 4.3, 5.0, 5.7, 6.0, 7.0, 7.5, 9 and 10 Hz. The between-step values (4.3, 5.7 Hz) test peak refinement, and 2, 9 and 10 Hz test rejection outside the band.
+  - Each at two amplitudes, one near *T_amp* and one at about 3 × *T_amp*.
+  - Realistic conditions added: sensor noise taken from real Watch rest recordings, timestamp jitter, slow drift and mixed voluntary motion, building on the 9 November synthetic inputs.
+  - Limitation: synthetic signals test the analysis, not the Watch's sensor path. The imitated-tremor sessions cover that.
 - **Imitated tremor (realism check).** Team members produce a pronation/supination oscillation with the hand resting on the thigh, paced by a metronome at 4, 5 and 6 Hz. Labels come from protocol segments marked on the dashboard. Imitation is not true tremor, and we say so.
 - **PADS (exploratory, real patients).** See §5.3 T9. PADS has no per-window tremor labels, so it supports comparisons between groups, not sensitivity claims.
 
@@ -196,7 +197,7 @@ Participants are the four team members only (self-testing, §8). Each task is re
 |---|---|
 | **T1 Continuity** | Watch worn wrist-down, screen off, iPhone relay in the background, 60 minutes of mixed rest and activity, then 5 Start/Stop cycles. Record sample completeness, delivered rate, the largest gap and any suspensions. |
 | **T2 Latency** | Tap the Watch firmly while the screen and wrist are both visible in one 240 fps video; count frames from tap to spike on the chart. 20 repetitions. Separately, time from Start to first classification. |
-| **T3 Rig** | Every rig setting in §5.2, 3 runs of 60 s each. Frequency error, detection rate, out-of-band rejection. |
+| **T3 Synthetic frequency sweep** | Every synthetic setting in §5.2, 3 independent noise seeds of 60 s each, replayed through the live analysis path. Frequency error, detection rate, out-of-band rejection. |
 | **T4 Imitated tremor** | Metronome-paced 4, 5 and 6 Hz at rest. Detection rate and frequency agreement with the metronome. |
 | **T5 Ordinary movement (negatives)** | Still on a table · resting on the lap · typing · handwriting · reaching and drinking from a cup · waving · walking with arm swing · stirring · **brushing teeth** · slow wrist rotations. Brushing teeth is a deliberately hard case: it is rhythmic at about 4–5 Hz and expected to fool any frequency-only detector. Report it honestly as a known limitation, and show how guided rest measurements and task labels address it. |
 | **T6 Data quality** | Live: walk the iPhone out of range for 5–20 s and back. Replay: inject gaps of 30, 60, 100 and 500 ms and timestamp jitter of ±2 and ±5 ms into saved sessions. Check flagging, the coverage denominator, and that no frequency appears on invalid windows. Also run synthetic sines (3.5–7.5 Hz, between-bin frequencies, noise, mixed motion) through both detectors, reusing the 9 November synthetic inputs. |
@@ -206,9 +207,9 @@ Participants are the four team members only (self-testing, §8). Each task is re
 
 ### 5.4 Calibration and evaluation split (D10)
 
-- **Calibration set:** rig run 1, plus T4 and T5 sessions from two team members. Choose the Candidate B thresholds (*T_amp*, *C*, *P*, *M*, *A_mov*) from the trade-off curves to meet PoC-R5 first, then maximize sensitivity.
+- **Calibration set:** synthetic seed 1, plus T4 and T5 sessions from two team members. Choose the Candidate B thresholds (*T_amp*, *C*, *P*, *M*, *A_mov*) from the trade-off curves to meet PoC-R5 first, then maximize sensitivity.
 - **Freeze:** commit `detector.toml` and record its hash in the Decision record *before* the evaluation set is analysed.
-- **Evaluation set:** rig runs 2 and 3, plus T4 and T5 sessions from the other two members. Report results from this set only.
+- **Evaluation set:** synthetic seeds 2 and 3, plus T4 and T5 sessions from the other two members. Report results from this set only.
 
 ### 5.5 Reporting
 
@@ -221,7 +222,7 @@ Participants are the four team members only (self-testing, §8). Each task is re
 
 ## 6. Presentation video (at most 3:00)
 
-**Production.** Screen capture with OBS, plus a phone camera on the wrist and rig at 60 fps (240 fps for the latency shot). Sync them with a visible tap. Edit as a split screen: wrist on the left, dashboard on the right. Record narration separately, add captions, and show units on every number. Keep a fallback cut made entirely from replayed sessions, labelled **Replay**.
+**Production.** Screen capture with OBS, plus a phone camera on the wrist at 60 fps (240 fps for the latency shot). Sync them with a visible tap. Edit as a split screen: wrist on the left, dashboard on the right. Record narration separately, add captions, and show units on every number. Keep a fallback cut made entirely from replayed sessions, labelled **Replay**.
 
 | Time | Scene | Shows |
 |---|---|---|
@@ -229,7 +230,7 @@ Participants are the four team members only (self-testing, §8). Each task is re
 | 0:15–0:30 | Setup | Watch, iPhone relay, laptop dashboard; one-line architecture graphic |
 | 0:30–1:05 | Live: rest → imitated 5 Hz tremor → rest | Trace, spectrum peak entering the band, label and frequency updating, timeline cells |
 | 1:05–1:45 | **Negatives**: typing, reaching for a cup, waving, walking | Label stays negative or shows Movement; spectrum shows why |
-| 1:45–2:10 | Rig ground truth | Rig at 4.0 and 6.0 Hz; estimate matches; 9 Hz rejected |
+| 1:45–2:10 | Frequency check | Metronome-paced motion at 4 and 6 Hz; estimate matches; synthetic 9 Hz replay rejected |
 | 2:10–2:25 | Robustness | Phone walked out of range → Signal delayed → recovery; summary marks the gap |
 | 2:25–2:50 | Results | One table: sensitivity, specificity per task, frequency error, latency, completeness; one PADS chart |
 | 2:50–3:00 | Limits and next step | Imitated motion, not patients; brushing teeth is a known limitation; Winter plan |
@@ -249,7 +250,7 @@ Participants are the four team members only (self-testing, §8). Each task is re
 **Q&A preparation.** Every member rehearses answers to all of these, not only their own section (Nov 6 feedback):
 
 - Why an Apple Watch rather than custom hardware? What do we lose?
-- How do you know imitated tremor is representative? (It isn't fully; the rig gives the frequency ground truth, and PADS gives real patient recordings.)
+- How do you know imitated tremor is representative? (It isn't fully; synthetic signals give exact frequency truth, and PADS gives real patient recordings.)
 - How do you tell tremor from rhythmic voluntary motion such as brushing teeth? (Frequency alone can't; guided rest measurements and task labels address it; show the T5 result.)
 - Why did you change the band, window length and channel from PR2 and `features.c`? (D3, D5, D6, D7; show the comparison table.)
 - Weren't the thresholds just tuned to the test data? (D10: calibrate, freeze, evaluate on separate data.)
@@ -263,7 +264,6 @@ Participants are the four team members only (self-testing, §8). Each task is re
 ## 8. Safety, ethics and privacy
 
 - **Participants.** The four team members only, imitating motion, with written agreement recorded as an addendum to the team charter. No patients and no recruitment. Confirm with Dr. Leung that self-testing needs no research ethics board review, and record the answer. TCPS 2 review is required before any outside participant.
-- **Rig.** Pinch-point guard over the servo linkage, emergency power cut-off, no body part on the rig while it runs, and current-limited supply. Follow the iBioMed Health & Safety Manual; review in the 4F lab if we use lab space.
 - **Data.** Local storage only on the team laptop; session files contain no names (member codes only); deleted on request. PADS used under its access terms, with no attempt to re-identify anyone. No workout saved to Health.
 - **Claims.** "Tremor-like motion" on every screen and slide; no diagnosis, severity, medication or progression claims (R-01).
 
@@ -277,8 +277,7 @@ Participants are the four team members only (self-testing, §8). Each task is re
 | Mac with Xcode, and an Apple Developer account | Build and install the Watch and iPhone apps | Required to put apps on our own devices. A free account's builds expire after 7 days, so a paid account avoids reinstalls; confirm HealthKit capability (§3.1) | Mazen | US$99/yr if paid |
 | Python 3.12, FastAPI, NumPy, SciPy, SQLite | Server, analysis, storage | Matches our existing replay tooling; one analysis path for live, replay and CLI | Fouzan, Mazen | Free |
 | C compiler and `features.c` through `ctypes` | Candidate A baseline | Keeps continuity with the verified October and November evidence | Fouzan | Free |
-| Servo, Arduino, 3D-printed or PVC forearm mock, guard | Ground-truth rig | Exact, repeatable frequencies; no human participants | Michael | About CA$40–80, claimed through IBEHS reimbursement |
-| Phone slow-motion camera (240 fps) and optional reference IMU | Independent frequency and latency reference | Verifies the rig and measures end-to-end latency | Michael | Team-owned / ~CA$10 |
+| Phone slow-motion camera (240 fps) | Latency reference | Measures end-to-end latency by frame counting | Michael | Team-owned |
 | Metronome app | Pacing imitated tremor | Known target frequency for human trials | Michael | Free |
 | OBS and a video editor | Video production | Synchronized split-screen capture | Michael | Free |
 | PADS dataset (PhysioNet) | Exploratory real-patient run | Apple Watch recordings from people with Parkinson's and controls | Imran | Free; access terms to confirm |
@@ -299,11 +298,10 @@ Likelihood (L) and severity (S) are each scored from 1 to 5. Priority = L × S.
 | R-04 | watchOS suspends capture when the wrist is lowered | 3 | 4 | 12 | Workout session (or extended runtime fallback); local Watch record and reconciliation | T1 |
 | R-05 | WatchConnectivity stalls or drops batches | 3 | 3 | 9 | Liveness on server time, retries, deduplication, reconciliation via `transferFile` | T6, T7 |
 | R-07 | Thresholds overfit to our own data | 3 | 4 | 12 | Calibration/evaluation split (D10); report both candidates | §5.4 |
-| R-08 | Frequency doubling from magnitude preprocessing | 2 | 4 | 8 | No magnitude (D5); synthetic and rig checks | T3, T6 |
-| R-09 | The rig doesn't resemble a human wrist (stiffness, damping) | 3 | 2 | 6 | Rig used for frequency truth only; imitated-tremor and PADS runs for realism | T4, T9 |
+| R-08 | Frequency doubling from magnitude preprocessing | 2 | 4 | 8 | No magnitude (D5); synthetic checks | T3, T6 |
+| R-09 | Synthetic signals miss real sensor behaviour (noise, fit, drift) | 3 | 2 | 6 | Synthetic signals used for frequency truth only; noise taken from real Watch recordings; imitated-tremor and PADS runs for realism | T4, T9 |
 | R-10 | App provisioning expires or install fails before recording | 3 | 3 | 9 | Paid developer account or a reinstall checklist; record the video early | — |
 | R-11 | Personal data mishandled (team recordings, PADS) | 2 | 4 | 8 | Local only, member codes, data-use terms, no Health saving | T8 |
-| R-12 | Rig injures the operator (pinch, electrical) | 2 | 3 | 6 | Guard, cut-off, current limit, safety manual | Pre-use checklist |
 | R-02 | Wear and power hazards (strap, heat), carried over from PR2 | 1 | 2 | 2 | Commercial watch used as intended | — |
 
 ---
@@ -327,7 +325,7 @@ Likelihood (L) and severity (S) are each scored from 1 to 5. Priority = L × S.
 - **Design inputs:** add PoC-R1–R10 with their traces; revise DI-02's band and window wording (D6, D7); note the "Movement, not assessed" state in the tremor-fraction and coverage definitions.
 - **Risk table:** replace with §10, including likelihood and severity (a required PR2 change).
 - **Monitoring results:** new dated folders for T1–T9; historical files left unchanged.
-- **Meeting records:** the answer on whether self-testing needs ethics review, and the 4F lab equipment response.
+- **Meeting records:** the answer on whether self-testing needs ethics review.
 
 ---
 
@@ -337,7 +335,7 @@ Likelihood (L) and severity (S) are each scored from 1 to 5. Priority = L × S.
 |---|---|---|
 | Watch and iPhone apps, server, dashboard, network | Mazen | Fouzan |
 | Analysis module, both detectors, calibration, comparison, CLI and replay parity | Fouzan | Mazen |
-| Rig, test protocol, data collection, video production | Michael | Imran |
+| Test protocol, synthetic test signals, data collection, video production | Michael | Imran |
 | Physiological justification (band, amplitude, tasks), PADS analysis, risk table, ethics and safety, claim wording | Imran | Michael |
 | Slides, rehearsal, Q&A preparation | Everyone | — |
 
@@ -349,7 +347,7 @@ Each lead gives a 15-minute walkthrough of their area to the rest of the team be
 
 1. **Capture first.** Watch app with a workout session and a local file; run T1 offline, analysed from files. Confirm the delivered rate and wrist-down continuity before building anything downstream.
 2. **Analysis module and CLI** on the saved files and the 9 November synthetic inputs. Candidate A wrapper; Candidate B. Gap-injection tooling (T6 replay part).
-3. **Rig build and T3**; imitated-tremor and negative sessions (T4, T5) for the calibration set. Calibrate, then freeze.
+3. **Synthetic sweep (T3)**; imitated-tremor and negative sessions (T4, T5) for the calibration set. Calibrate, then freeze.
 4. **Streaming path:** iPhone relay, server, SQLite deduplication, reconciliation, dashboard. Run T2, T6 (live part), T7 and T8.
 5. **Evaluation set**, then the final comparison and selection. Run T9 on PADS.
 6. **Record the video** (and the fallback replay cut); build slides from the results tables; update the DHF (§12).
