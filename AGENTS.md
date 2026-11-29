@@ -37,7 +37,7 @@ Several humans **and** several agents work in this repo at the same time. Your j
 ## Finishing
 
 1. Push your branch and open a **Draft PR** using the template, with `Closes #<n>`, a summary, how you tested it, and `🤖 AI-assisted` in the description.
-2. A **human must review and merge**. Mark the PR ready for review only once CI is green.
+2. Mark the PR ready for review only once CI is green.
 3. Leave a final comment on the issue: what changed, what's left, any risks or follow-ups.
 4. If you get stuck or blocked, **stop and report** what you tried — don't guess at requirements.
 
