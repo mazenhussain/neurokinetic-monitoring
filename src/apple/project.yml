@@ -14,6 +14,10 @@ targets:
     type: application
     platform: iOS
     sources: [src/phone, src/shared]
+    info:
+      path: PhoneInfo.plist
+      properties:
+        MotionReceiverURL: "$(MOTION_RECEIVER_URL)"
     dependencies:
       - target: WristCapture
         embed: true
