@@ -52,15 +52,14 @@ final class Receiver: NSObject, ObservableObject, WCSessionDelegate {
   }
 
   func uploadRecording(_ file: URL) {
-    guard let session = UUID(uuidString: file.deletingPathExtension().lastPathComponent) else {
-      return
-    }
+    guard let name = RecordingName(file: file) else { return }
     guard let server else {
       relayStatus = "Receiver address missing from this build"
       return
     }
-    var request = URLRequest(url: server.appendingPathComponent("complete/\(session)"))
+    var request = URLRequest(url: server.appendingPathComponent("complete/\(name.session)"))
     request.httpMethod = "POST"
+    request.setValue(name.watch?.uuidString, forHTTPHeaderField: "X-Watch-ID")
     request.setValue("text/csv", forHTTPHeaderField: "Content-Type")
     URLSession.shared.uploadTask(with: request, fromFile: file) { _, response, _ in
       DispatchQueue.main.async {
@@ -115,7 +114,9 @@ final class Receiver: NSObject, ObservableObject, WCSessionDelegate {
     guard let text = file.metadata?["session"] as? String, let id = UUID(uuidString: text) else {
       return
     }
-    let destination = URL.documentsDirectory.appending(path: "\(id).csv")
+    let watch = (file.metadata?["watchID"] as? String).flatMap(UUID.init(uuidString:))
+    let name = RecordingName(session: id, watch: watch)
+    let destination = URL.documentsDirectory.appending(path: "\(name.stem).csv")
     do {
       // WatchConnectivity removes its temporary file after this callback.
       if !FileManager.default.fileExists(atPath: destination.path) {

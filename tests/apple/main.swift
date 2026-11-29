@@ -13,3 +13,14 @@ let csv = MotionSample.header + samples.map(\.row).joined()
 precondition(
   csv == "time_s,gyro_x_deg_s,gyro_y_deg_s,gyro_z_deg_s\n0.0,-12.5,4.0,0.0\n0.01,3.5,-8.0,2.0\n")
 print("Passed synthetic Watch message round-trip and detector CSV contract.")
+
+let watch = UUID()
+let recording = RecordingName(session: batch.session, watch: watch)
+let saved = URL(fileURLWithPath: recording.stem + ".csv")
+precondition(RecordingName(file: saved)?.watch == watch)
+precondition(RecordingName(file: saved)?.session == batch.session)
+precondition(
+  RecordingName(file: URL(fileURLWithPath: batch.session.uuidString + ".csv"))?.watch == nil)
+let identified = MotionBatch(session: batch.session, samples: samples, watchID: watch)
+let roundTrip = try JSONDecoder().decode(MotionBatch.self, from: JSONEncoder().encode(identified))
+precondition(roundTrip.watchID == watch && decoded.watchID == nil)
