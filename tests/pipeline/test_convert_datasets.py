@@ -24,7 +24,7 @@ def pads_root(tmp_path):
     (root / "movement" / "timeseries").mkdir(parents=True)
     for sid, cond in [("001", "Parkinson's"), ("002", "Healthy"), ("003", "Atypical Parkinsonism")]:
         (root / "patients" / f"patient_{sid}.json").write_text(json.dumps({"id": sid, "condition": cond}))
-        for task in ["Relaxed1", "DrinkGlas"]:
+        for task in ["Relaxed", "DrinkGlas"]:
             for wrist in ["LeftWrist", "RightWrist"]:
                 t, g = sine(1024, 5.0, 0.5)  # 0.5 rad/s = 28.6 deg/s
                 cols = np.column_stack([t, np.zeros_like(t), np.zeros_like(t), np.ones_like(t), g, g, g])
@@ -37,11 +37,11 @@ def test_pads_units_groups_and_rest_filter(pads_root, tmp_path):
     cd.main(["pads", "--root", str(pads_root), "--out", str(out), "--rest-only"])
     idx = pd.read_csv(out / "index.csv")
     assert len(idx) == 6  # 3 subjects x 1 rest task x 2 wrists
-    assert set(idx["task"]) == {"Relaxed1"}
+    assert set(idx["task"]) == {"Relaxed"}
     groups = dict(zip(idx["subject"].astype(str).str.zfill(3), idx["group"]))
     assert groups == {"001": "PD", "002": "HC", "003": "DD"}
     assert idx["fs_hz"].round().eq(100).all()
-    rec = pd.read_csv(out / "pads" / "pads_001_Relaxed1_LeftWrist.csv")
+    rec = pd.read_csv(out / "pads" / "pads_001_Relaxed_LeftWrist.csv")
     assert list(rec.columns) == ["time_s", *cd.GYRO_COLS, *cd.ACC_COLS]
     assert rec["gyro_x_deg_s"].abs().max() == pytest.approx(0.5 * cd.RAD_TO_DEG, rel=1e-3)
     assert rec["acc_z_g"].iloc[0] == pytest.approx(1.0)
