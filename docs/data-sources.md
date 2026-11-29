@@ -116,7 +116,7 @@ py -m pytest -q tools\data
 Get-ChildItem data\raw -Recurse -Directory | Where-Object Name -in 'movement','patients' | ForEach-Object FullName
 ```
 
-**3. PADS.** Try 20 files first, then everything. Add `--rest-only` to keep only the four resting tasks.
+**3. PADS.** Try 20 files first, then everything. Add `--rest-only` to keep only the two resting tasks (Relaxed, RelaxedTask).
 
 ```
 py tools\data\convert_datasets.py pads --root "<PADS root>" --out data\converted --limit 20

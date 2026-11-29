@@ -46,7 +46,7 @@ INDEX_COLS = [
     "fs_hz", "n_samples", "duration_s", "max_gap_s", "has_acc", "source",
 ]
 
-PADS_REST_TASKS = {"Relaxed1", "Relaxed2", "RelaxedTask1", "RelaxedTask2"}
+PADS_REST_TASKS = {"Relaxed", "RelaxedTask"}
 
 PAMAP2_ACTIVITIES = {
     1: "lying", 2: "sitting", 3: "standing", 4: "walking", 5: "running",
@@ -428,7 +428,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("pads", help="PADS from PhysioNet")
     p.add_argument("--root", required=True, help="unzipped PADS folder (contains movement/ and patients/)")
     add_out(p)
-    p.add_argument("--rest-only", action="store_true", help="only the four resting tasks")
+    p.add_argument("--rest-only", action="store_true", help="only the two resting tasks (Relaxed, RelaxedTask)")
     p.add_argument("--limit", type=int, default=0, help="convert only the first N files (for a quick check)")
     p.add_argument("--fs", type=float, default=100.0, help="sample rate if files have no time column")
     p.add_argument("--time-unit", default="auto", choices=["auto", *TIME_UNITS])
