@@ -305,6 +305,8 @@ def convert_pdathome(args: argparse.Namespace) -> None:
                     t = gyro[:, 0]
                     for cond in conds:
                         start = blocks[sid][f"{cond}start"]
+                        if np.size(start) == 0:  # some controls have no "post" block
+                            continue
                         keep = (t > start) & (t < blocks[sid][f"{cond}end"])
                         parts = [pdathome_intervals(os.path.join(labels_dir, f"{sid}_{cond}.csv"), t, start, "activity")]
                         if condition == "tremor PD":

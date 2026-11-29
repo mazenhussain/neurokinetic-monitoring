@@ -29,7 +29,7 @@ def write_sensor_file(path, ids):
 
 def write_labels(root, file, fields, rows):
     """One label struct array in a .mat file; rows is a list of tuples matching fields."""
-    dtype = [(name, object if name == "id" else float) for name in fields]
+    dtype = [(name, object) for name in fields]
     savemat(root / "video_annotations" / f"{file}.mat", {"labels": np.array(rows, dtype=dtype)})
 
 
@@ -43,7 +43,7 @@ def test_pdathome_crops_decimates_picks_the_tremor_side_and_aligns_labels(tmp_pa
     write_labels(root, "labels_PD_phys_tremor", fields,
                  [("pd02", 2.0, 12.0, 14.0, 18.0, 4.0, 15.0), ("pd01", 2.0, 12.0, 14.0, 18.0, 0.0, 0.0)])
     write_labels(root, "labels_HC_phys", ["id", "prestart", "preend", "poststart", "postend"],
-                 [("hc01", 2.0, 12.0, 14.0, 18.0), ("hc02", 2.0, 12.0, 14.0, 18.0)])
+                 [("hc01", 2.0, 12.0, 14.0, 18.0), ("hc02", 2.0, 12.0, np.array([]), np.array([]))])  # hc02 has no "post" block
     for sid, cond in [(s, c) for s in ["pd01", "pd02"] for c in ["premed", "postmed"]] + \
                      [(s, c) for s in ["hc01", "hc02"] for c in ["pre", "post"]]:
         pd.DataFrame({"Start": [1], "Duration": [400], "Code": [2]}).to_csv(root / "labels_csv" / f"{sid}_{cond}.csv", index=False)
@@ -54,7 +54,7 @@ def test_pdathome_crops_decimates_picks_the_tremor_side_and_aligns_labels(tmp_pa
     cd.main(["pdathome", "--root", str(root), "--out", str(out)])
 
     index = pd.read_csv(out / "index.csv").set_index("recording_id")
-    assert len(index) == 2 + 4 + 8  # pd02: left wrist only; everyone else: both wrists
+    assert len(index) == 2 + 4 + 6  # pd02: left wrist only; everyone else: both wrists; hc02: "pre" only
     assert index.loc["pdathome_pd02_LW_premed", "condition"] == "tremor PD"
     assert "pdathome_pd02_RW_premed" not in index.index
     assert index.loc["pdathome_pd02_LW_premed", "fs_hz"] == 100
