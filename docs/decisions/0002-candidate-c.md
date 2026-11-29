@@ -26,6 +26,9 @@
 
 **Frozen model:** `data/models/candidate_c_band.joblib` (not in git), sha256 `dcd87081ff34`. Trained on all 48 development people; threshold 0.0207. Standardised weights: band power +1.05, concentration +0.31, prominence -0.23, movement ratio -1.68.
 
-**Locked-patient test (pd21, run once with the frozen model):** _pending_
+**Locked-patient test (pd21, run once with the frozen model):**
+- Sensitivity 0.794 (95% CI 0.748-0.834, 270 of 340 tremor windows); specificity 0.953 (95% CI 0.947-0.958, 5523 of 5798 windows). Both are in line with the development results.
+- Before medication: sensitivity 0.81, specificity 0.94. After: 0.78 and 0.97.
+- **Tremor time is overestimated:** 18.2 minutes detected against 11.3 on video. Tremor fills only 6% of this person's windows, so even 5% false alarms on the other 94% roughly equal the true detections. Window accuracy alone does not make tremor time trustworthy; the next step is fewer false alarms (posture gate, combining evidence over time) before tremor time is reported.
 
 **Consequences:** The same `features.py` and frozen model run live on 4 s windows every 0.5 s. Batch and one-at-a-time results are identical (tested). The model was trained on a Physilog 4 sensor, so it must be checked on Apple Watch data (PADS, our own recordings) before its numbers are claimed for the Watch.
