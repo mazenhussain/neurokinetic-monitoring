@@ -1,7 +1,7 @@
 """Evaluate Candidate C on Parkinson@Home.
 
 One tremor patient is locked away before any model is trained: the lower median of the
-tremor patients when sorted by their number of tremor windows. The other 47 people are
+tremor patients when sorted by their number of tremor windows. The other 48 people are
 the development set.
 
     python evaluate_c.py loso   --converted <dir> --features band|both
@@ -9,7 +9,7 @@ the development set.
     python evaluate_c.py test   --converted <dir> --model <file>
 
 loso scores each development subject with a model trained on all the others. freeze trains
-on all 47 and saves the model. test scores the locked patient, once.
+on all 48 and saves the model. test scores the locked patient, once.
 """
 
 from __future__ import annotations
@@ -40,7 +40,7 @@ def load_windows(converted: str) -> pd.DataFrame:
         signal = pd.read_csv(os.path.join(converted, "pdathome", rec.recording_id + ".csv"))
         intervals = pd.read_csv(os.path.join(converted, "pdathome", "labels", rec.recording_id + ".csv"))
         table = ft.window_table(signal["time_s"].to_numpy(), signal.filter(like="gyro_").to_numpy(), intervals)
-        tables.append(table.assign(subject=rec.subject, condition=rec.condition, task=rec.task))
+        tables.append(table.assign(recording=rec.recording_id, subject=rec.subject, condition=rec.condition, task=rec.task))
     return pd.concat(tables, ignore_index=True)
 
 
@@ -80,20 +80,30 @@ def report(windows: pd.DataFrame, predicted: pd.Series) -> None:
     print(f"per subject: sensitivity {sens.mean():.2f} ({sens.std():.2f}) over {len(sens)} tremor patients, "
           f"specificity {spec.mean():.2f} ({spec.std():.2f}) over {len(spec)} people")
     print(BENCHMARK)
+    minutes = ft.STEP / ft.FS / 60  # per window
+    patients = windows["condition"] == "tremor PD"
+    false_per_hour = predicted[~patients].sum() * minutes / ((~patients).sum() * minutes / 60)
+    print(f"tremor patients: {(windows['tremor'][patients] == 1).sum() * minutes:.0f} min of tremor on video, "
+          f"{predicted[patients].sum() * minutes:.0f} min detected; "
+          f"people without tremor: {false_per_hour:.2f} false tremor minutes per hour")
     by_activity = pd.DataFrame({ACTIVITIES.get(a, a): rates(g, predicted[g.index]) for a, g in windows.groupby("activity")}).T
     print("\nby activity:\n" + by_activity.round(2).to_string())
-    patients = windows["condition"] == "tremor PD"
     by_medication = pd.DataFrame({t: rates(g, predicted[g.index]) for t, g in windows[patients].groupby("task")}).T
     print("\ntremor patients, before and after medication:\n" + by_medication.round(2).to_string())
 
 
+def detect(detector: Detector, windows: pd.DataFrame) -> pd.Series:
+    """Run the detector over each recording's full window sequence (runs need every window)."""
+    return pd.concat([pd.Series(detector.detect(g), index=g.index) for _, g in windows.groupby("recording")])
+
+
 def loso(windows: pd.DataFrame, columns: list[str]) -> None:
-    development = labelled(windows)
-    predicted = pd.Series(False, index=development.index)
-    for subject in development["subject"].unique():
-        held_out = development["subject"] == subject
-        predicted[held_out] = Detector.train(development[~held_out], columns).predict(development[held_out])
-    report(development, predicted)
+    predicted = pd.Series(False, index=windows.index)
+    for subject in windows["subject"].unique():
+        held_out = windows["subject"] == subject
+        predicted[held_out] = detect(Detector.train(labelled(windows[~held_out]), columns), windows[held_out])
+    scored = labelled(windows)
+    report(scored, predicted[scored.index])
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -112,13 +122,11 @@ def main(argv: list[str] | None = None) -> None:
     if args.command == "test":
         if os.path.exists(args.model + ".tested"):
             sys.exit(f"{args.model} has already been tested on the locked subject")
-        held_out = labelled(windows[windows["subject"] == locked])
-        predicted = pd.Series(joblib.load(args.model).predict(held_out), index=held_out.index)
+        held_out = windows[windows["subject"] == locked]
+        predicted = detect(joblib.load(args.model), held_out)
         open(args.model + ".tested", "w").close()
-        report(held_out, predicted)
-        seconds_per_window = ft.STEP / ft.FS
-        print(f"\ntremor minutes: video {(held_out['tremor'] == 1).sum() * seconds_per_window / 60:.1f}, "
-              f"detected {predicted.sum() * seconds_per_window / 60:.1f}")
+        scored = labelled(held_out)
+        report(scored, predicted[scored.index])
         return
 
     columns = BAND + CEPSTRAL if args.features == "both" else BAND

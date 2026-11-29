@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from candidate_c import BAND, Detector
+from candidate_c import BAND, Detector, keep_runs
 
 
 def windows(n=4000, seed=0):
@@ -29,3 +29,8 @@ def test_peak_outside_the_band_or_invalid_window_is_never_tremor():
     assert detector.predict(tremor).any()
     assert not detector.predict(tremor.assign(peak_hz=9.0)).any()
     assert not detector.predict(tremor.assign(valid=False)).any()
+
+
+def test_only_runs_of_min_run_windows_count_and_are_kept_whole():
+    flags = np.array([1, 0, 1, 1, 0, 1, 1, 1, 1, 0], dtype=bool)
+    assert keep_runs(flags, 3).tolist() == [False] * 5 + [True] * 4 + [False]
