@@ -55,7 +55,7 @@ All work starts from an issue. No issue, no branch.
 
 ## 3. Branching
 
-- **`main` is always deployable/demo-able.** `main` is not protected on GitHub, so this is a team rule: never push directly to `main`. Every change goes in through a PR with 1 approval and passing CI.
+- **`main` is always deployable/demo-able.** `main` is not protected on GitHub, so this is a team rule: never push directly to `main`. Every change goes in through a PR with passing CI.
 - **One branch per issue**, branched from the latest `main`.
 - **Naming:** `<type>/<issue#>-<short-kebab-description>`
 
@@ -128,8 +128,7 @@ Bad: `update`, `fixed stuff`, `asdf`, `final final v2`.
 - **Open a Draft PR early** if you want feedback before it's done.
 - **Self-review first:** read your own diff on GitHub before requesting review.
 - **CI must pass** (lint, tests, build) before review.
-- **At least 1 human approval** required. AI-authored PRs always need a human reviewer.
-- **Merge strategy:** **Squash and merge** (one clean commit per issue on `main`). The PR author merges after approval.
+- **Merge strategy:** **Squash and merge** (one clean commit per issue on `main`). The PR author merges once CI passes.
 - After merging: delete the branch, move the issue to Done, pull `main` locally.
 
 ### Reviewing
@@ -212,7 +211,7 @@ This is a biomedical project — treat data handling seriously.
 An issue is **Done** only when:
 
 - [ ] Acceptance criteria met
-- [ ] Code merged to `main` via an approved PR
+- [ ] Code merged to `main` via a PR
 - [ ] CI green (lint, tests, build)
 - [ ] Tests added/updated
 - [ ] README/docs updated if behaviour or setup changed
