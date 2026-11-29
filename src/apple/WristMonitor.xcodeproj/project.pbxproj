@@ -9,9 +9,11 @@
 /* Begin PBXBuildFile section */
 		0029300943C17C9B3BEF75BF /* MotionSample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0665B6ECFA8EC9AE107105A5 /* MotionSample.swift */; };
 		20AB63A6491F14FCB58E3979 /* WristCapture.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 0BE9FDDBAA236C7A486A40A8 /* WristCapture.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		64811813CE1935D9DC10F488 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4553D7D3D53D094FB409A7DF /* Assets.xcassets */; };
 		719715C30BD1D9A71FA9EE9B /* PhoneMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DADF8D003118BFC26827BA5 /* PhoneMonitor.swift */; };
 		747A06BAAB787A13FC456B59 /* MotionSample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0665B6ECFA8EC9AE107105A5 /* MotionSample.swift */; };
 		ACB313500077D071FA08CFDF /* WatchCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F160A55B56508FAD12C73D1 /* WatchCapture.swift */; };
+		CA92A73B8DFA11E36BD30371 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9DF9F61E6F553D8AD985D038 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -43,7 +45,9 @@
 		0BE9FDDBAA236C7A486A40A8 /* WristCapture.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WristCapture.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1D8C716FD42C6B35E9C926C7 /* WristMonitor.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = WristMonitor.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3DADF8D003118BFC26827BA5 /* PhoneMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneMonitor.swift; sourceTree = "<group>"; };
+		4553D7D3D53D094FB409A7DF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		5F160A55B56508FAD12C73D1 /* WatchCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchCapture.swift; sourceTree = "<group>"; };
+		9DF9F61E6F553D8AD985D038 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -69,6 +73,7 @@
 		DD1FB3175E162039C2669FE8 /* watch */ = {
 			isa = PBXGroup;
 			children = (
+				4553D7D3D53D094FB409A7DF /* Assets.xcassets */,
 				5F160A55B56508FAD12C73D1 /* WatchCapture.swift */,
 			);
 			name = watch;
@@ -87,6 +92,7 @@
 		FF1FD5738A278CCD025606A5 /* phone */ = {
 			isa = PBXGroup;
 			children = (
+				9DF9F61E6F553D8AD985D038 /* Assets.xcassets */,
 				3DADF8D003118BFC26827BA5 /* PhoneMonitor.swift */,
 			);
 			name = phone;
@@ -101,6 +107,7 @@
 			buildConfigurationList = E060B78ABD3C6C2B22C184FC /* Build configuration list for PBXNativeTarget "WristCapture" */;
 			buildPhases = (
 				72CECF886DA0107770A82185 /* Sources */,
+				18C6737DDEB206E4EA60F92E /* Resources */,
 			);
 			buildRules = (
 			);
@@ -118,6 +125,7 @@
 			buildConfigurationList = E93CF7C772866B42C7E3F0B8 /* Build configuration list for PBXNativeTarget "WristMonitor" */;
 			buildPhases = (
 				9EAD8409A5ED2E9DCD3DF074 /* Sources */,
+				89A0EADCA4310DC433528367 /* Resources */,
 				F8FFDF11F0E01F2EDA6B9095 /* Embed Watch Content */,
 			);
 			buildRules = (
@@ -163,6 +171,25 @@
 		};
 /* End PBXProject section */
 
+/* Begin PBXResourcesBuildPhase section */
+		18C6737DDEB206E4EA60F92E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				64811813CE1935D9DC10F488 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		89A0EADCA4310DC433528367 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CA92A73B8DFA11E36BD30371 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		72CECF886DA0107770A82185 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -197,6 +224,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_KEY_CFBundleDisplayName = "Team 19 Wrist";
 				INFOPLIST_KEY_NSMotionUsageDescription = "Record wrist motion for the Team 19 monitoring prototype.";
 				INFOPLIST_KEY_WKApplication = YES;
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = ca.team19.neurokinetic;
@@ -213,6 +241,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				INFOPLIST_FILE = PhoneInfo.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Team 19 Wrist";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -220,7 +249,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = ca.team19.neurokinetic;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
@@ -228,6 +257,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_KEY_CFBundleDisplayName = "Team 19 Wrist";
 				INFOPLIST_KEY_NSMotionUsageDescription = "Record wrist motion for the Team 19 monitoring prototype.";
 				INFOPLIST_KEY_WKApplication = YES;
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = ca.team19.neurokinetic;
@@ -242,6 +272,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
@@ -272,7 +303,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -291,6 +322,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MARKETING_VERSION = 0.1;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
@@ -308,6 +340,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
@@ -338,7 +371,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -351,6 +384,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MARKETING_VERSION = 0.1;
 				MTL_ENABLE_DEBUG_INFO = NO;
@@ -369,6 +403,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				INFOPLIST_FILE = PhoneInfo.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Team 19 Wrist";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -376,7 +411,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = ca.team19.neurokinetic;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
