@@ -1,0 +1,15 @@
+// Run from the repository root using the command in src/apple/README.md.
+import Foundation
+
+let samples = [
+  MotionSample(time: 0, x: -12.5, y: 4, z: 0),
+  MotionSample(time: 0.01, x: 3.5, y: -8, z: 2),
+]
+let batch = MotionBatch(session: UUID(), samples: samples)
+let decoded = try JSONDecoder().decode(MotionBatch.self, from: JSONEncoder().encode(batch))
+precondition(decoded.session == batch.session)
+precondition(decoded.samples.map(\.row) == samples.map(\.row))
+let csv = MotionSample.header + samples.map(\.row).joined()
+precondition(
+  csv == "time_s,gyro_x_deg_s,gyro_y_deg_s,gyro_z_deg_s\n0.0,-12.5,4.0,0.0\n0.01,3.5,-8.0,2.0\n")
+print("Passed synthetic Watch message round-trip and detector CSV contract.")
