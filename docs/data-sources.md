@@ -11,7 +11,7 @@ The PoC detector has to do two things: catch real Parkinson's tremor, and stay q
 - **PADS** has real Parkinson's patients wearing Apple Watches. It is the only dataset here with Parkinson's patients, and the one the detector is built and tuned on.
 - **The other datasets** are healthy people doing everyday activities. The detector should flag none of them.
 
-Every dataset stores its data differently. `tools/data/convert_datasets.py` turns all of them into one format, the same as the Watch app export (PR #6), so the analysis code reads every source the same way.
+Every dataset stores its data differently. `src/pipeline/convert_datasets.py` turns all of them into one format, the same as the Watch app export (PR #6), so the analysis code reads every source the same way.
 
 ## Where the data is
 
