@@ -12,6 +12,7 @@ source the same way.
 Commands (run `python convert_datasets.py <command> -h` for options):
 
     pads      PADS (PhysioNet), Apple Watch, both wrists, 100 Hz
+    pdathome  Parkinson@Home (Radboud), wrist gyroscope with video tremor labels, 200 Hz -> 100 Hz
     pamap2    PAMAP2 (UCI), dominant-wrist IMU, 100 Hz
     wisdm     WISDM (UCI), smartwatch gyroscope, 20 Hz
     generic   any CSV with a header (watchHAR, CADDI, toothbrushing, SP22, ...)
@@ -255,6 +256,77 @@ def convert_pads(args: argparse.Namespace) -> None:
     save_index(args.out, "pads", rows)
 
 
+# --------------------------------------------------------------------------- Parkinson@Home
+
+
+def pdathome_intervals(csv_path: str, t: np.ndarray, block_start: float, kind: str) -> pd.DataFrame:
+    """Label rows (Start, Duration in samples) as intervals in sensor time.
+
+    Start counts samples from the first sample after block_start, the label block's own start time.
+    """
+    table = pd.read_csv(csv_path)
+    begin = np.searchsorted(t, block_start, side="right") + table["Start"].to_numpy() - 1
+    end = begin + table["Duration"].to_numpy()
+    last = len(t) - 1
+    return pd.DataFrame({
+        "kind": kind,
+        "start_s": t[np.minimum(begin, last)],
+        "end_s": t[np.minimum(end, last)],
+        "code": table["Code"],
+    })
+
+
+def convert_pdathome(args: argparse.Namespace) -> None:
+    """Needs labels_csv/ made by export_pdathome_labels.m (Python cannot read the label tables)."""
+    import h5py
+    from scipy.io import loadmat
+    from scipy.signal import resample_poly
+
+    labels_dir = os.path.join(args.root, "labels_csv")
+    rows = []
+    for group, label_file, conds in [("PD", "labels_PD_phys_tremor", ("premed", "postmed")),
+                                     ("HC", "labels_HC_phys", ("pre", "post"))]:
+        mat = loadmat(os.path.join(args.root, "video_annotations", label_file + ".mat"), squeeze_me=True)
+        blocks = {str(b["id"]): b for b in mat["labels"]}
+        sensor_file = os.path.join(args.root, "sensor_data", f"phys_cur_{group}_merged.mat")
+        with h5py.File(sensor_file, "r") as f:
+            phys = f["phys"]
+            for i, ref in enumerate(phys["id"][:, 0]):
+                sid = "".join(map(chr, f[ref][:].ravel()))
+                side_file = os.path.join(labels_dir, f"{sid}_tremorside.txt")
+                if os.path.exists(side_file):  # tremor was labelled on this side only
+                    with open(side_file) as fh:
+                        side = fh.read().strip()
+                    wrists, condition = ["LW" if side == "left" else "RW"], "tremor PD"
+                else:
+                    wrists, condition = ["LW", "RW"], "non-tremor PD" if group == "PD" else "control"
+                for wrist in wrists:
+                    gyro = f[phys[wrist][i, 0]]["gyro"][:].T  # time_s, then x, y, z in deg/s
+                    t = gyro[:, 0]
+                    for cond in conds:
+                        start = blocks[sid][f"{cond}start"]
+                        keep = (t > start) & (t < blocks[sid][f"{cond}end"])
+                        parts = [pdathome_intervals(os.path.join(labels_dir, f"{sid}_{cond}.csv"), t, start, "activity")]
+                        if condition == "tremor PD":
+                            parts.append(pdathome_intervals(
+                                os.path.join(labels_dir, f"{sid}_{cond}_tremor.csv"), t,
+                                blocks[sid][f"{cond}_tremorstart"], "tremor"))
+                        rec_id = safe_id("pdathome", sid, wrist, cond)
+                        row = write_recording(
+                            args.out, "pdathome", rec_id, t[keep][::2], resample_poly(gyro[keep, 1:], 1, 2, axis=0, padtype="line"),
+                            subject=sid, group=group, condition=condition, task=cond, wrist=wrist,
+                            source=os.path.basename(sensor_file),
+                        )
+                        if row:
+                            intervals = pd.concat(parts)
+                            intervals[["start_s", "end_s"]] -= t[keep][0]
+                            label_dir = os.path.join(args.out, "pdathome", "labels")
+                            os.makedirs(label_dir, exist_ok=True)
+                            intervals.to_csv(os.path.join(label_dir, rec_id + ".csv"), index=False)
+                            rows.append(row)
+    save_index(args.out, "pdathome", rows)
+
+
 # --------------------------------------------------------------------------- PAMAP2
 
 
@@ -433,6 +505,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--fs", type=float, default=100.0, help="sample rate if files have no time column")
     p.add_argument("--time-unit", default="auto", choices=["auto", *TIME_UNITS])
     p.set_defaults(func=convert_pads)
+
+    p = sub.add_parser("pdathome", help="Parkinson@Home from Radboud (needs the label export, see docstring)")
+    p.add_argument("--root", required=True, help="downloaded folder (contains sensor_data/ and labels_csv/)")
+    add_out(p)
+    p.set_defaults(func=convert_pdathome)
 
     p = sub.add_parser("pamap2", help="PAMAP2 from UCI")
     p.add_argument("--root", required=True, help="folder containing Protocol/ and Optional/")
