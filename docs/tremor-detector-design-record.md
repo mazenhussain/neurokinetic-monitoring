@@ -86,6 +86,7 @@ Work is tracked in issue #12 (PADS fix, PR #14) and issue #13 (Candidate C, PR #
 | TD-37 | Tremor band from 3.0 Hz (pd02's tremor peaks near 3.3 Hz) | 0.718 vs 0.732 at 98.5% specificity | Not adopted: the wider band admits slow voluntary movement |
 | TD-38 | Clean training labels: leave out "no tremor" people whose off-medication arm rest tremor (UPDRS 3.17a/b) is ≥ 2 (pd08, pd17) | 0.726 vs 0.732 | Not adopted |
 | TD-39 | Scoring without pd08 and pd17 | Specificity 0.989 | Reported as a sensitivity analysis for probable unlabelled tremor, not as a better model |
+| TD-40 | Frequency steadiness: range of the tremor-band peak over the current and two previous windows (8 s, past only) | 0.731 vs 0.732 (everyone); 0.748 vs 0.747 (without pd08, pd17) | Not adopted: it separates the classes (median 0.40 vs 1.15 Hz) but adds nothing beyond band concentration and the run rule; code removed |
 
 Error analysis behind these: of 1,071 missed tremor windows, 72% had too low a classifier score, 23% were removed by the run rule and 5% had their peak outside the band. pd08 and pd17 caused 30% of remaining false alarms; 79% of false alarms happened while sitting.
 
@@ -106,7 +107,7 @@ pd21 has now been tested twice (once per frozen model), so it is less independen
 - **Small labelled set:** 8 tremor patients, so per-person results vary widely (SD 0.25).
 - **Some "false alarms" are probably real tremor** labelled "no tremor" (pd08, pd17).
 - **Rhythmic voluntary activity** (brushing teeth, stirring) remains a risk (R-03).
-- **Next candidates**, each judged by TD-36: frequency steadiness across neighbouring windows, cross-axis consistency, accelerometer translation and posture, then a nonlinear model.
+- **Next candidates**, each judged by TD-36: cross-axis consistency, accelerometer translation and posture, then a nonlinear model.
 
 ## 11. Verification evidence
 
