@@ -37,6 +37,6 @@
 - Cost: tremor is confirmed about 4 s later than one window would allow. Per-person sensitivity falls more than pooled (0.71 to 0.61), because patients with short, scattered tremor lose most.
 - Some remaining "false alarms" are probably real tremor that was never labelled: pd08 (left-arm rest tremor 3 in the clinical exam, off medication) and pd17 (rest tremor 1 and 2) are labelled "no tremor" because the video screening found none.
 - Frozen model: `data/models/candidate_c_band_run3.joblib`, sha256 `14f60fe0e468`; same classifier and threshold as above, plus `min_run = 3`.
-- Locked-patient test: _pending_. This is the second look at pd21, so it is less independent than the first.
+- Locked-patient test (second look at pd21, so less independent than the first): sensitivity 0.676 (95% CI 0.625-0.724, 230 of 340 tremor windows), specificity 0.975 (95% CI 0.971-0.979). **Tremor time: 12 minutes detected against 11 on video** (the first model: 18.2). Before medication 0.72 / 0.97; after 0.63 / 0.99.
 
 **Consequences:** The same `features.py` and frozen model run live on 4 s windows every 0.5 s; run confirmation uses windows 2 s apart. Batch and one-at-a-time results are identical (tested). The model was trained on a Physilog 4 sensor, so it must be checked on Apple Watch data (PADS, our own recordings) before its numbers are claimed for the Watch.

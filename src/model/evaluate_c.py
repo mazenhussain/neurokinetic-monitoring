@@ -82,10 +82,10 @@ def report(windows: pd.DataFrame, predicted: pd.Series) -> None:
     print(BENCHMARK)
     minutes = ft.STEP / ft.FS / 60  # per window
     patients = windows["condition"] == "tremor PD"
-    false_per_hour = predicted[~patients].sum() * minutes / ((~patients).sum() * minutes / 60)
-    print(f"tremor patients: {(windows['tremor'][patients] == 1).sum() * minutes:.0f} min of tremor on video, "
-          f"{predicted[patients].sum() * minutes:.0f} min detected; "
-          f"people without tremor: {false_per_hour:.2f} false tremor minutes per hour")
+    print(f"tremor patients: {(windows['tremor'][patients] == 1).sum() * minutes:.1f} min of tremor on video, "
+          f"{predicted[patients].sum() * minutes:.1f} min detected")
+    if (~patients).any():
+        print(f"people without tremor: {predicted[~patients].mean() * 60:.2f} false tremor minutes per hour")
     by_activity = pd.DataFrame({ACTIVITIES.get(a, a): rates(g, predicted[g.index]) for a, g in windows.groupby("activity")}).T
     print("\nby activity:\n" + by_activity.round(2).to_string())
     by_medication = pd.DataFrame({t: rates(g, predicted[g.index]) for t, g in windows[patients].groupby("task")}).T
