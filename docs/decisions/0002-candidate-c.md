@@ -39,4 +39,11 @@
 - Frozen model: `data/models/candidate_c_band_run3.joblib`, sha256 `14f60fe0e468`; same classifier and threshold as above, plus `min_run = 3`.
 - Locked-patient test (second look at pd21, so less independent than the first): sensitivity 0.676 (95% CI 0.625-0.724, 230 of 340 tremor windows), specificity 0.975 (95% CI 0.971-0.979). **Tremor time: 12 minutes detected against 11 on video** (the first model: 18.2). Before medication 0.72 / 0.97; after 0.63 / 0.99.
 
+**Tried, not adopted.** Rule fixed in advance: adopt a change only if sensitivity at a matched 98.5% specificity rises by more than 0.02, both when scoring everyone and when scoring without the people removed by label cleaning.
+- *Error analysis first:* of the 1,071 missed tremor windows, 72% had too low a classifier score, 23% were removed by the 3-window rule and 5% had their peak outside the band. pd08 and pd17 caused 30% of the remaining false alarms; 79% of false alarms happened while sitting.
+- *Tremor band from 3.0 Hz instead of 3.5 Hz* (pd02's tremor peaks near 3.3 Hz): sensitivity at 98.5% specificity 0.718 against 0.732. Worse: the wider band admits slow voluntary movement.
+- *Cleaner training labels* (leaving out people labelled "no tremor" whose off-medication arm rest tremor, UPDRS 3.17a or 3.17b, is 2 or more; this removed pd08 and pd17): 0.726 against 0.732. No gain; they are 2 of 40 people without tremor.
+- *Scoring without pd08 and pd17* raises specificity to 0.989 (sensitivity at 98.5% specificity 0.747). That is a sensitivity analysis for probable unlabelled tremor, not a better model.
+- Conclusion: the limit is what the classifier can see. Next candidates are new information (frequency steadiness across neighbouring windows, cross-axis consistency, accelerometer posture and translation) and a nonlinear model, judged by the same rule.
+
 **Consequences:** The same `features.py` and frozen model run live on 4 s windows every 0.5 s; run confirmation uses windows 2 s apart. Batch and one-at-a-time results are identical (tested). The model was trained on a Physilog 4 sensor, so it must be checked on Apple Watch data (PADS, our own recordings) before its numbers are claimed for the Watch.
