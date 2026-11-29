@@ -30,6 +30,7 @@ Every dataset stores its data differently. `src/pipeline/convert_datasets.py` tu
 | watchHAR | Yes | Not yet | Column names to confirm |
 | CADDI | Yes | Not yet | Column names to confirm |
 | Toothbrushing (brush + wrist) | Yes | Not yet | Column names to confirm |
+| Parkinson@Home | Yes | Yes | 200 Hz resampled to 100 Hz; tremor and activity labels in `pdathome/labels/` |
 
 ## The converted format
 
@@ -79,6 +80,7 @@ Everyone running the same converter on the same downloads gets identical files, 
 |---|---|---|---|---|---|---|
 | **PADS** | **Parkinson's patients**, other movement disorders (incl. essential tremor), healthy controls; 469 people | Apple Watch on both wrists, accelerometer + gyroscope, 11 short clinic tasks | Develop, tune and test the detector on real tremor | 735 MB | Non-commercial (see PhysioNet page) | [PhysioNet](https://physionet.org/content/parkinsons-disease-smartwatch/1.0.0/) · [zip](https://physionet.org/content/parkinsons-disease-smartwatch/get-zip/1.0.0/) |
 | **Monipar** | 21 Parkinson's patients, 7 healthy | Smartwatch accelerometer during set exercises; tremor labels for selected subjects | Check detections against labelled tremor | small | See Zenodo record | [Zenodo](https://zenodo.org/records/8104853) |
+| **Parkinson@Home** | 24 Parkinson's (8 with tremor), 24 healthy; at least 1 h each at home, before and after medication | Gyroscope + accelerometer on both wrists, 200 Hz, unscripted daily life; tremor and activities labelled from video | Train and test the detector on real, labelled tremor | 4.4 GB | CC0 (open access) | [Radboud](https://data.ru.nl/collections/di/dcmn/DSC_pdtremor_t0000359a_966) |
 | **PAMAP2** | 9 healthy | Dominant-wrist IMU at 100 Hz: walking, cycling, housework, computer work, sports | False-alarm testing | 656 MB | CC BY 4.0 | [UCI](https://archive.ics.uci.edu/dataset/231) |
 | **watchHAR** | Healthy | Smartwatch on both hands: brushing teeth, typing, writing, washing, using a phone, walking | False-alarm testing | 503 MB | CC BY 4.0 | [Zenodo](https://zenodo.org/record/7092552) |
 | **CADDI** | 12 healthy | Galaxy Watch 5 at 100 Hz: typing, writing, mouse, drinking, other classroom tasks | False-alarm testing | not stated | CC BY | Link in the [paper](https://arxiv.org/pdf/2503.02853) |
@@ -93,7 +95,6 @@ Everyone running the same converter on the same downloads gets identical files, 
 |---|---|---|---|
 | [COPS](https://osf.io/5xvwn/) | 66 Parkinson's patients, about 6 days each | Home recordings with tremor diaries; accelerometer only | Open (OSF) |
 | [SP22](https://ieee-dataport.org/node/9919) | 45 healthy adults imitating rest tremor | Checks that imitated tremor resembles real tremor | IEEE DataPort login, may need subscription |
-| [Parkinson@Home](https://data.ru.nl/collections/di/dcmn/DSC_pdtremor_t0000359a_966) | 25 Parkinson's, 24 controls, about 1 h at home | Video-labelled tremor, 200 Hz wrist gyroscope | Request |
 | [Levodopa Response Study](https://www.synapse.org/#!Synapse:syn20681023/wiki/594678) | 31 Parkinson's, 4 days | Clinician scores across the medication cycle | Synapse account + request |
 | PPMI Verily Study Watch | 800+ (Parkinson's, at-risk, controls) | Large home dataset, 100 Hz accelerometer + gyroscope | Qualified-researcher application |
 
@@ -130,6 +131,13 @@ py tools\data\convert_datasets.py pamap2 --root data\raw\pamap2 --out data\conve
 py tools\data\convert_datasets.py wisdm  --root data\raw\wisdm --out data\converted
 ```
 
+**Parkinson@Home.** Download every file listed in its `MANIFEST.txt` from the WebDAV link on the dataset page and check them with `sha256sum -c MANIFEST.txt`. The label tables are MATLAB objects that Python cannot read, so first export them once in MATLAB (writes `labels_csv/` next to the data), then convert. Tremor patients keep only the wrist their tremor was labelled on; everyone else keeps both wrists.
+
+```
+matlab -batch "cd src/pipeline; export_pdathome_labels('<Parkinson@Home folder>')"
+py src\pipeline\convert_datasets.py pdathome --root "<Parkinson@Home folder>" --out data\converted
+```
+
 **5. Other CSV datasets** (watchHAR, CADDI, toothbrushing). Look at one file to see its column names, then use `generic`:
 
 ```
@@ -161,6 +169,7 @@ It prints, per dataset: recordings, subjects, hours, median sample rate, how man
 ## Citations
 
 - Varghese J, Brenner A, Plagwitz L, van Alen C, Fujarski M, Warnecke T. *PADS – Parkinsons Disease Smartwatch dataset* (v1.0.0). PhysioNet, 2024. https://doi.org/10.13026/m0w9-zx22. Also: Varghese J et al. *Machine Learning in the Parkinson's disease smartwatch (PADS) dataset*. npj Parkinson's Disease 10, 9 (2024).
+- Timmermans NA et al. *Parkinson@Home - IMU sensor data and video annotations for real-life tremor detection* (v2). Radboud University, 2025. https://doi.org/10.34973/2xxa-g520. Required acknowledgement: "Data were provided (in part) by the Radboud University, Nijmegen, The Netherlands". Method and benchmark: Timmermans NA et al. *A generalizable and open-source algorithm for real-life monitoring of tremor in Parkinson's disease.* npj Parkinson's Disease (2025).
 - Sigcha L et al. *Monipar: movement data collection tool to monitor motor symptoms in Parkinson's disease using smartwatches and smartphones.* Dataset: https://zenodo.org/records/8104853
 - Reiss A, Stricker D. *PAMAP2 Physical Activity Monitoring.* UCI Machine Learning Repository, 2012.
 - Weiss G. *WISDM Smartphone and Smartwatch Activity and Biometrics Dataset.* UCI Machine Learning Repository, 2019. https://doi.org/10.24432/C5HK59
