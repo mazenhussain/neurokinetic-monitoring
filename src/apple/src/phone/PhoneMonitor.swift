@@ -6,7 +6,70 @@ final class Receiver: NSObject, ObservableObject, WCSessionDelegate {
   @Published var files: [URL] = []
   @Published var lastUpdate: Date?
   @Published var problem: String?
+  @Published var forwarding =
+    UserDefaults.standard.object(forKey: "serverForwarding") as? Bool ?? true
+  {
+    didSet {
+      UserDefaults.standard.set(forwarding, forKey: "serverForwarding")
+      relayStatus = forwarding ? "Ready to forward" : "Off"
+    }
+  }
+  @Published var relayStatus = "Ready to forward"
+  private var server: URL? {
+    guard let text = Bundle.main.object(forInfoDictionaryKey: "MotionReceiverURL") as? String,
+      let url = URL(string: text), url.scheme == "https", url.host != nil
+    else { return nil }
+    return url
+  }
+  private var pendingBatches = 0
   private var sessionID: UUID?
+
+  // The complete Watch file repairs any gaps from an unavailable or slow network.
+  private func forward(_ packet: Data, session: UUID) {
+    guard forwarding else { return }
+    guard pendingBatches < 4 else {
+      relayStatus = "Network behind · full file follows at Stop"
+      return
+    }
+    guard let server else {
+      relayStatus = "Receiver address missing from this build"
+      return
+    }
+    var request = URLRequest(url: server.appendingPathComponent("batch/\(session)"))
+    request.httpMethod = "POST"
+    pendingBatches += 1
+    request.timeoutInterval = 4
+    request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    URLSession.shared.uploadTask(with: request, from: packet) { _, response, _ in
+      DispatchQueue.main.async {
+        self.pendingBatches -= 1
+        guard self.forwarding else { return }
+        self.relayStatus =
+          (response as? HTTPURLResponse)?.statusCode == 204
+          ? "Sending live motion" : "Server unreachable · CSV stays on phone"
+      }
+    }.resume()
+  }
+
+  func uploadRecording(_ file: URL) {
+    guard let session = UUID(uuidString: file.deletingPathExtension().lastPathComponent) else {
+      return
+    }
+    guard let server else {
+      relayStatus = "Receiver address missing from this build"
+      return
+    }
+    var request = URLRequest(url: server.appendingPathComponent("complete/\(session)"))
+    request.httpMethod = "POST"
+    request.setValue("text/csv", forHTTPHeaderField: "Content-Type")
+    URLSession.shared.uploadTask(with: request, fromFile: file) { _, response, _ in
+      DispatchQueue.main.async {
+        self.relayStatus =
+          (response as? HTTPURLResponse)?.statusCode == 204
+          ? "Full recording on server" : "Upload failed · retry from Saved recordings"
+      }
+    }.resume()
+  }
 
   override init() {
     super.init()
@@ -35,6 +98,7 @@ final class Receiver: NSObject, ObservableObject, WCSessionDelegate {
       !batch.samples.isEmpty
     else { return }
     DispatchQueue.main.async {
+      self.forward(data, session: batch.session)
       if batch.session != self.sessionID {
         self.sessionID = batch.session
         self.samples.removeAll()
@@ -57,7 +121,10 @@ final class Receiver: NSObject, ObservableObject, WCSessionDelegate {
       if !FileManager.default.fileExists(atPath: destination.path) {
         try FileManager.default.copyItem(at: file.fileURL, to: destination)
       }
-      DispatchQueue.main.async { self.reload() }
+      DispatchQueue.main.async {
+        self.reload()
+        if self.forwarding { self.uploadRecording(destination) }
+      }
     } catch { DispatchQueue.main.async { self.problem = error.localizedDescription } }
   }
 
@@ -77,6 +144,10 @@ final class Receiver: NSObject, ObservableObject, WCSessionDelegate {
     WindowGroup {
       NavigationStack {
         List {
+          Section("Home server") {
+            Toggle("Forward recordings", isOn: $receiver.forwarding)
+            if receiver.forwarding { Text(receiver.relayStatus).font(.caption) }
+          }
           Section("Wrist rotation") {
             TimelineView(.periodic(from: .now, by: 1)) { clock in
               Text(
@@ -93,6 +164,11 @@ final class Receiver: NSObject, ObservableObject, WCSessionDelegate {
               Text("Recordings arrive after you stop the Watch.").foregroundStyle(.secondary)
             }
             ForEach(receiver.files, id: \.self) { url in
+              if receiver.forwarding {
+                Button("Upload " + url.deletingPathExtension().lastPathComponent.prefix(8)) {
+                  receiver.uploadRecording(url)
+                }
+              }
               ShareLink(item: url) {
                 Label(url.lastPathComponent, systemImage: "square.and.arrow.up")
               }

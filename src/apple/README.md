@@ -16,3 +16,5 @@ xcrun swiftc src/apple/src/shared/MotionSample.swift tests/apple/main.swift -o /
 ```
 
 Keep participant recordings outside the repository.
+
+Set the iPhone build setting `MOTION_RECEIVER_URL` to the HTTPS address supplied for your test. The phone forwards batches while it draws the trace and uploads the completed CSV after Stop. Forwarding defaults to on and remembers an opt-out. Capture and file sharing remain available without an endpoint.
