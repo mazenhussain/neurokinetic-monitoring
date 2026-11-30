@@ -5,10 +5,12 @@ options:
     watchOS: "10.0"
 settings:
   base:
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
     SWIFT_VERSION: "5.0"
     GENERATE_INFOPLIST_FILE: YES
     MARKETING_VERSION: "0.1"
-    CURRENT_PROJECT_VERSION: 1
+    CURRENT_PROJECT_VERSION: 2
 targets:
   WristMonitor:
     type: application
@@ -26,6 +28,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: ca.team19.neurokinetic
+        TARGETED_DEVICE_FAMILY: "1"
+        INFOPLIST_KEY_CFBundleDisplayName: "Team 19 Wrist"
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
   WristCapture:
     type: application
@@ -34,6 +38,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: ca.team19.neurokinetic.watchkitapp
+        INFOPLIST_KEY_CFBundleDisplayName: "Team 19 Wrist"
         INFOPLIST_KEY_WKApplication: YES
         INFOPLIST_KEY_WKCompanionAppBundleIdentifier: ca.team19.neurokinetic
         INFOPLIST_KEY_NSMotionUsageDescription: "Record wrist motion for the Team 19 monitoring prototype."
