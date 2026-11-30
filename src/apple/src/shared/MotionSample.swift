@@ -14,6 +14,32 @@ struct MotionSample: Codable {
 struct MotionBatch: Codable {
   let session: UUID
   let samples: [MotionSample]
+  var watchID: UUID? = nil
+}
+
+// Legacy recordings contain only the session UUID.
+struct RecordingName {
+  let session: UUID
+  let watch: UUID?
+
+  var stem: String { session.uuidString + (watch.map { "_" + $0.uuidString } ?? "") }
+
+  init(session: UUID, watch: UUID?) {
+    self.session = session
+    self.watch = watch
+  }
+
+  init?(file: URL) {
+    let parts = file.deletingPathExtension().lastPathComponent.components(separatedBy: "_")
+    guard parts.count <= 2, let session = UUID(uuidString: parts[0]) else { return nil }
+    self.session = session
+    if parts.count == 2 {
+      guard let id = UUID(uuidString: parts[1]) else { return nil }
+      watch = id
+    } else {
+      watch = nil
+    }
+  }
 }
 
 struct MotionTrace: View {

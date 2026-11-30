@@ -10,6 +10,15 @@ final class Capture: NSObject, ObservableObject, WCSessionDelegate {
   private let motion = CMMotionManager()
   private var output: FileHandle?
   private var file: URL?
+  private let watchID: UUID = {
+    let key = "watchInstallationID"
+    if let saved = UserDefaults.standard.string(forKey: key), let id = UUID(uuidString: saved) {
+      return id
+    }
+    let id = UUID()
+    UserDefaults.standard.set(id.uuidString, forKey: key)
+    return id
+  }()
   private var id = UUID()
   private var first: Double?
   private var last: Double?
@@ -29,7 +38,8 @@ final class Capture: NSObject, ObservableObject, WCSessionDelegate {
       return
     }
     id = UUID()
-    let url = URL.documentsDirectory.appending(path: "\(id).partial")
+    let name = RecordingName(session: id, watch: watchID)
+    let url = URL.documentsDirectory.appending(path: "\(name.stem).partial")
     do {
       try Data(MotionSample.header.utf8).write(to: url)
       output = try FileHandle(forWritingTo: url)
@@ -83,7 +93,8 @@ final class Capture: NSObject, ObservableObject, WCSessionDelegate {
     try output.write(contentsOf: Data(pending.map(\.row).joined().utf8))
     recent = Array((recent + pending).suffix(500))
     if WCSession.default.isReachable,
-      let packet = try? JSONEncoder().encode(MotionBatch(session: id, samples: pending))
+      let packet = try? JSONEncoder().encode(
+        MotionBatch(session: id, samples: pending, watchID: watchID))
     {
       WCSession.default.sendMessageData(packet, replyHandler: nil) { _ in
         // The complete local CSV transfers separately when recording stops.
@@ -138,8 +149,10 @@ final class Capture: NSObject, ObservableObject, WCSessionDelegate {
         session.outstandingFileTransfers.map { $0.file.fileURL.lastPathComponent })
       for url in urls
       where url.pathExtension == "csv" && !outstanding.contains(url.lastPathComponent) {
-        let identifier = url.deletingPathExtension().lastPathComponent
-        session.transferFile(url, metadata: ["session": identifier])
+        guard let name = RecordingName(file: url) else { continue }
+        var metadata = ["session": name.session.uuidString]
+        metadata["watchID"] = name.watch?.uuidString
+        session.transferFile(url, metadata: metadata)
         if !running { message = "Queued for iPhone" }
       }
     } catch { message = error.localizedDescription }
