@@ -67,7 +67,7 @@ All work starts from an issue. No issue, no branch.
 | `refactor/` | No behaviour change | `refactor/63-split-data-module` |
 | `test/` | Tests only | `test/70-filter-unit-tests` |
 | `chore/` | Tooling, deps, CI | `chore/5-add-linter` |
-| `agent/` | Branches created by AI agents | `agent/88-add-logging` |
+
 
 - **Short-lived branches:** aim to merge within **1–3 days**. Long-running branches = painful merges.
 - **Delete branches after merge.**
