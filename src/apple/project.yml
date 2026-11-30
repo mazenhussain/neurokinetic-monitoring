@@ -14,6 +14,12 @@ targets:
     type: application
     platform: iOS
     sources: [src/phone, src/shared]
+    info:
+      path: PhoneInfo.plist
+      properties:
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        MotionReceiverURL: "$(MOTION_RECEIVER_URL)"
     dependencies:
       - target: WristCapture
         embed: true
