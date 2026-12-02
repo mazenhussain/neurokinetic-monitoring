@@ -4,7 +4,7 @@ Team 19 · IBEHS 5P06 · For the Design History File · Last updated 29 November
 
 This record lists every design decision made while building our learned tremor detector, with the reason, the alternatives we rejected, and the evidence. It complements the PoC plan decisions D1–D11 (`proof-of-concept-plan.md` §2) and ADR 0002 (`decisions/0002-candidate-c.md`), which hold the full result tables. Decisions are numbered TD-01 onwards so they do not clash with D1–D11. Superseded decisions are kept, because the DHF must show how the design changed.
 
-Work is tracked in issue #12 (PADS fix, PR #14) and issue #13 (Candidate C, PR #15, branch `agent/13-candidate-c`).
+Work is tracked in issue #12 (PADS fix, PR #14) and issue #13 (Candidate C, PR #15).
 
 ---
 

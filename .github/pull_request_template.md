@@ -18,4 +18,3 @@ Closes #
 - [ ] Docs/README updated if behaviour or setup changed
 - [ ] No secrets, `.env` files, patient data, or large binaries
 - [ ] DHF / design records updated if this is a design change
-- [ ] AI-assisted? If yes, say which tool: <!-- e.g. 🤖 Claude Code -->

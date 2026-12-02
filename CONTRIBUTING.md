@@ -1,6 +1,6 @@
 # Team 19 — Collaboration & Coding Practices
 
-This is the working agreement for everyone who touches the codebase: team members **and** AI coding agents (Claude Code, Copilot, Cursor, etc.). Agents follow everything here plus the extra rules in [AGENTS.md](AGENTS.md).
+This is the working agreement for everyone who touches the codebase.
 
 > **The golden rule:** never surprise a teammate. Claim before you start, sync before you code, small PRs, and leave the repo better documented than you found it.
 
@@ -38,9 +38,9 @@ git push -u origin feat/42-sensor-calibration
 All work starts from an issue. No issue, no branch.
 
 1. **Check the board first** (GitHub Projects: `Backlog → Ready → In Progress → In Review → Done`).
-2. **Claim it:** assign yourself *and* comment `Claiming this — ETA <date>`. Agents comment `Claimed by agent (<who launched it>)`.
+2. **Claim it:** assign yourself *and* comment `Claiming this — ETA <date>`.
 3. **One owner per issue.** If an issue is already assigned, talk to the owner before touching it.
-4. **WIP limit:** max **2** issues "In Progress" per person/agent at once.
+4. **WIP limit:** max **2** issues "In Progress" per person at once.
 5. **Stale claims:** no commits or updates for **3 days** → the claim can be released after pinging the owner.
 6. **Too big?** If an issue will take > 2 days, split it into sub-issues before starting.
 7. **Found something unrelated?** Open a new issue — don't fix it silently in your current branch.
@@ -141,14 +141,12 @@ Bad: `update`, `fixed stuff`, `asdf`, `final final v2`.
 
 ## 7. Project Structure
 
-Keep a predictable layout so humans and agents can find things without asking:
+Keep a predictable layout so everyone can find things without asking:
 
 ```
 project-root/
 ├── README.md            # What it is, how to set up & run (keep current!)
 ├── CONTRIBUTING.md      # This file
-├── AGENTS.md            # Rules for AI agents
-├── CLAUDE.md            # Points Claude Code at AGENTS.md
 ├── .gitignore
 ├── .env.example         # Template of required env vars (no real values)
 ├── .github/
