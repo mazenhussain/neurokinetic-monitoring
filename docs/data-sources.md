@@ -16,7 +16,7 @@ Every dataset stores its data differently. `src/pipeline/convert_datasets.py` tu
 ## Where the data is
 
 - **Download it yourself** from the links in the tables below. All datasets in "Datasets for the PoC" are public; no account is needed except where noted.
-- **Not in git.** CONTRIBUTING.md bans patient and participant data in the repo, and large files stay out of plain git. Put downloads in `data/raw/` and converter output in `data/converted/`; both are git-ignored, so they stay out of commits.
+- **Not in git.** Patient and participant data are banned from the repo, and large files stay out of plain git. Put downloads in `data/raw/` and converter output in `data/converted/`; both are git-ignored, so they stay out of commits.
 - **Licences:** keep each dataset's licence file with its download, and cite the dataset in any report or slide that uses it (see Citations). PADS is for non-commercial use only.
 - **Our own Watch recordings** are participant data: never in git. Where the team stores them is still to be decided.
 
