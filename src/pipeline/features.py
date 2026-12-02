@@ -66,6 +66,25 @@ def window_count(flags: np.ndarray, starts: np.ndarray) -> np.ndarray:
     return cumulative[starts + WINDOW] - cumulative[starts]
 
 
+def window_starts(t: np.ndarray) -> np.ndarray:
+    return np.arange(0, len(t) - WINDOW + 1, STEP)
+
+
+def signal_table(t: np.ndarray, gyro: np.ndarray) -> pd.DataFrame:
+    """One row per 4 s window (2 s step): start time, validity and features, no labels.
+
+    t must be on the 100 Hz grid apart from real gaps; a gap over MAX_GAP_S makes the
+    windows across it invalid.
+    """
+    starts = window_starts(t)
+    windows = sliding_window_view(gyro, WINDOW, axis=0)[starts].transpose(0, 2, 1)
+    gaps = sliding_window_view(np.diff(t), WINDOW - 1)[starts].max(axis=1)
+    table = features(windows)
+    table.insert(0, "t_s", t[starts])
+    table.insert(1, "valid", gaps <= MAX_GAP_S)
+    return table
+
+
 def window_table(t: np.ndarray, gyro: np.ndarray, intervals: pd.DataFrame) -> pd.DataFrame:
     """One row per 4 s window (2 s step): start time, validity, labels and features.
 
@@ -73,10 +92,7 @@ def window_table(t: np.ndarray, gyro: np.ndarray, intervals: pd.DataFrame) -> pd
     Recordings without tremor labels belong to people without tremor, so every window is 0.
     activity is the majority activity code, with sub-codes merged (5.1 -> 5).
     """
-    starts = np.arange(0, len(t) - WINDOW + 1, STEP)
-    windows = sliding_window_view(gyro, WINDOW, axis=0)[starts].transpose(0, 2, 1)
-    gaps = sliding_window_view(np.diff(t), WINDOW - 1)[starts].max(axis=1)
-
+    starts = window_starts(t)
     activity = np.nan_to_num(np.floor(sample_codes(intervals, "activity", t))).astype(int)
     classes = np.unique(activity)
     counts = np.stack([window_count(activity == c, starts) for c in classes])
@@ -90,9 +106,7 @@ def window_table(t: np.ndarray, gyro: np.ndarray, intervals: pd.DataFrame) -> pd
     else:
         tremor = np.zeros(len(starts))
 
-    table = features(windows)
-    table.insert(0, "t_s", t[starts])
-    table.insert(1, "valid", gaps <= MAX_GAP_S)
+    table = signal_table(t, gyro)
     table.insert(2, "tremor", tremor)
     table.insert(3, "activity", classes[counts.argmax(axis=0)])
     return table
