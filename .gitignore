@@ -32,6 +32,3 @@ build/
 .idea/
 .DS_Store
 Thumbs.db
-
-# Agent local settings
-.claude/settings.local.json
