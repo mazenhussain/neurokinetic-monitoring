@@ -17,6 +17,8 @@ xcrun swiftc src/apple/src/shared/MotionSample.swift tests/apple/main.swift -o /
 
 Keep participant recordings outside the repository.
 
-Set the iPhone build setting `MOTION_RECEIVER_URL` to the HTTPS address supplied for your test. The phone forwards batches while it draws the trace and uploads the completed CSV after Stop. Forwarding defaults to on and remembers an opt-out. Capture and file sharing remain available without an endpoint.
+Set the iPhone build setting `MOTION_RECEIVER_URL` to the HTTPS address of the laptop analysis server (see [setup](../../docs/setup.md)). The phone forwards batches while it draws the trace and sends the completed CSV for analysis after Stop. Forwarding defaults to on and remembers an opt-out. Capture and file sharing remain available without an endpoint.
+
+Each saved recording has an Analyze button (Re-analyze once a result exists). The server runs the adopted tremor detector and returns tremor time, the share of the recording with tremor and the episode times, which appear under the recording. Results are saved beside the CSV as `<recording>.json` and survive relaunches.
 
 For internal TestFlight, choose your team locally for both targets, archive the iPhone scheme, and check that the archive contains its watch companion with the same marketing version and build number. Supply the receiver setting when archiving.

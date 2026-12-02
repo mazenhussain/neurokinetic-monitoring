@@ -24,3 +24,14 @@ precondition(
 let identified = MotionBatch(session: batch.session, samples: samples, watchID: watch)
 let roundTrip = try JSONDecoder().decode(MotionBatch.self, from: JSONEncoder().encode(identified))
 precondition(roundTrip.watchID == watch && decoded.watchID == nil)
+
+let result = Data(
+  #"{"duration_s": 600, "rate_hz": 99.8, "analysed_s": 596, "tremor_s": 48, "tremor_fraction": 0.0805, "episodes": [[12, 40], [300, 324]], "model": "14f60fe0e468"}"#
+    .utf8)
+let analysis = try Analysis.decoder.decode(Analysis.self, from: result)
+precondition(analysis.summary == "Tremor 0.8 min (8%) · 2 episodes")
+precondition(analysis.episodeTimes == "12–40 s, 300–324 s")
+let quiet = Analysis(
+  durationS: 60, analysedS: 56, tremorS: 0, tremorFraction: 0, episodes: [], model: "")
+precondition(quiet.summary == "No tremor detected")
+print("Passed server analysis result decoding.")

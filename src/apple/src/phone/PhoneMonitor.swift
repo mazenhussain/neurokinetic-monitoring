@@ -4,6 +4,7 @@ import WatchConnectivity
 final class Receiver: NSObject, ObservableObject, WCSessionDelegate {
   @Published var samples: [MotionSample] = []
   @Published var files: [URL] = []
+  @Published var analyses: [String: Analysis] = [:]  // by recording file name
   @Published var lastUpdate: Date?
   @Published var problem: String?
   @Published var forwarding =
@@ -51,7 +52,8 @@ final class Receiver: NSObject, ObservableObject, WCSessionDelegate {
     }.resume()
   }
 
-  func uploadRecording(_ file: URL) {
+  // The server returns the tremor result, saved beside the recording as <stem>.json.
+  func analyze(_ file: URL) {
     guard let name = RecordingName(file: file) else { return }
     guard let server else {
       relayStatus = "Receiver address missing from this build"
@@ -61,11 +63,18 @@ final class Receiver: NSObject, ObservableObject, WCSessionDelegate {
     request.httpMethod = "POST"
     request.setValue(name.watch?.uuidString, forHTTPHeaderField: "X-Watch-ID")
     request.setValue("text/csv", forHTTPHeaderField: "Content-Type")
-    URLSession.shared.uploadTask(with: request, fromFile: file) { _, response, _ in
+    relayStatus = "Analyzing…"
+    URLSession.shared.uploadTask(with: request, fromFile: file) { data, response, _ in
       DispatchQueue.main.async {
-        self.relayStatus =
-          (response as? HTTPURLResponse)?.statusCode == 204
-          ? "Full recording on server" : "Upload failed · retry from Saved recordings"
+        guard (response as? HTTPURLResponse)?.statusCode == 200, let data,
+          let analysis = try? Analysis.decoder.decode(Analysis.self, from: data)
+        else {
+          self.relayStatus = "Analysis failed · retry from Saved recordings"
+          return
+        }
+        try? data.write(to: file.deletingPathExtension().appendingPathExtension("json"))
+        self.analyses[file.lastPathComponent] = analysis
+        self.relayStatus = "Analyzed"
       }
     }.resume()
   }
@@ -88,6 +97,14 @@ final class Receiver: NSObject, ObservableObject, WCSessionDelegate {
         let a = try? $0.resourceValues(forKeys: [.creationDateKey]).creationDate
         let b = try? $1.resourceValues(forKeys: [.creationDateKey]).creationDate
         return (a ?? .distantPast) > (b ?? .distantPast)
+      }
+      analyses = files.reduce(into: [:]) { found, url in
+        let saved = url.deletingPathExtension().appendingPathExtension("json")
+        if let data = try? Data(contentsOf: saved),
+          let analysis = try? Analysis.decoder.decode(Analysis.self, from: data)
+        {
+          found[url.lastPathComponent] = analysis
+        }
       }
     } catch { problem = error.localizedDescription }
   }
@@ -124,7 +141,7 @@ final class Receiver: NSObject, ObservableObject, WCSessionDelegate {
       }
       DispatchQueue.main.async {
         self.reload()
-        if self.forwarding { self.uploadRecording(destination) }
+        if self.forwarding { self.analyze(destination) }
       }
     } catch { DispatchQueue.main.async { self.problem = error.localizedDescription } }
   }
@@ -166,8 +183,16 @@ final class Receiver: NSObject, ObservableObject, WCSessionDelegate {
             }
             ForEach(receiver.files, id: \.self) { url in
               if receiver.forwarding {
-                Button("Upload " + url.deletingPathExtension().lastPathComponent.prefix(8)) {
-                  receiver.uploadRecording(url)
+                Button(receiver.analyses[url.lastPathComponent] == nil ? "Analyze" : "Re-analyze") {
+                  receiver.analyze(url)
+                }
+              }
+              if let analysis = receiver.analyses[url.lastPathComponent] {
+                VStack(alignment: .leading) {
+                  Text(analysis.summary)
+                  if !analysis.episodes.isEmpty {
+                    Text(analysis.episodeTimes).font(.caption).foregroundStyle(.secondary)
+                  }
                 }
               }
               ShareLink(item: url) {

@@ -17,6 +17,32 @@ struct MotionBatch: Codable {
   var watchID: UUID? = nil
 }
 
+// The laptop server's tremor result for one recording.
+struct Analysis: Codable {
+  static let decoder: JSONDecoder = {
+    let decoder = JSONDecoder()
+    decoder.keyDecodingStrategy = .convertFromSnakeCase
+    return decoder
+  }()
+
+  let durationS: Double
+  let analysedS: Double
+  let tremorS: Double
+  let tremorFraction: Double
+  let episodes: [[Double]]  // [start_s, end_s] from the first sample
+  let model: String
+
+  var summary: String {
+    guard tremorS > 0 else { return "No tremor detected" }
+    let count = episodes.count == 1 ? "1 episode" : "\(episodes.count) episodes"
+    return String(format: "Tremor %.1f min (%.0f%%) · ", tremorS / 60, tremorFraction * 100) + count
+  }
+
+  var episodeTimes: String {
+    episodes.map { String(format: "%.0f–%.0f s", $0[0], $0[1]) }.joined(separator: ", ")
+  }
+}
+
 // Legacy recordings contain only the session UUID.
 struct RecordingName {
   let session: UUID
