@@ -33,5 +33,20 @@ build/
 .DS_Store
 Thumbs.db
 
-# Agent local settings
-.claude/settings.local.json
+# AI agent files — kept local, never committed
+CLAUDE.md
+CLAUDE.local.md
+**/CLAUDE.md
+AGENTS.md
+**/AGENTS.md
+GEMINI.md
+.claude/
+.cursor/
+.cursorrules
+.windsurf/
+.windsurfrules
+.codex/
+.aider*
+.github/copilot-instructions.md
+.github/instructions/
+.github/prompts/
