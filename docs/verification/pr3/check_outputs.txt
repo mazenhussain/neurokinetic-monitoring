@@ -1,0 +1,90 @@
+December 2 Watch window replay
+Rows 2453 span (s) 24.63636150000093
+Gap after (s) 11.526 length (ms) 97.63
+Gap after (s) 23.718 length (ms) 110.72
+Window start, end (s), valid
+0.0 3.99 True
+2.0 5.99 True
+4.0 7.99 True
+6.0 9.99 True
+8.0 12.084 False
+10.0 14.084 False
+12.094 16.084 True
+14.094 18.084 True
+16.094 20.084 True
+18.094 22.084 True
+20.094 24.189 False
+Valid windows 8 of 11 analysed_s by live/analyze.py convention 16.0
+
+Off-grid peak estimates (input Hz, recovered Hz)
+Off-grid sweep Hz [(3.523, 3.5), (4.123, 4.1000000000000005), (5.027, 5.050000000000001), (6.379, 6.4), (7.476, 7.5)]
+
+Peak recovery by window (condition, input Hz, phase in radians, recovered Hz)
+clean 4 0 4.0
+clean 4 0.7853981633974483 4.0
+clean 4 1.5707963267948966 4.0
+clean 4.25 0 4.25
+clean 4.25 0.7853981633974483 4.25
+clean 4.25 1.5707963267948966 4.25
+clean 5 0 5.0
+clean 5 0.7853981633974483 5.0
+clean 5 1.5707963267948966 5.0
+clean 5.75 0 5.75
+clean 5.75 0.7853981633974483 5.75
+clean 5.75 1.5707963267948966 5.75
+clean 6 0 6.0
+clean 6 0.7853981633974483 6.0
+clean 6 1.5707963267948966 6.0
+clean within 0.25 Hz 15 of 15 max error 0.0
+noise 4 0 4.0
+noise 4 0.7853981633974483 4.0
+noise 4 1.5707963267948966 4.0
+noise 4.25 0 4.25
+noise 4.25 0.7853981633974483 4.25
+noise 4.25 1.5707963267948966 4.25
+noise 5 0 5.0
+noise 5 0.7853981633974483 5.0
+noise 5 1.5707963267948966 5.0
+noise 5.75 0 5.75
+noise 5.75 0.7853981633974483 5.75
+noise 5.75 1.5707963267948966 5.75
+noise 6 0 6.0
+noise 6 0.7853981633974483 6.0
+noise 6 1.5707963267948966 6.0
+noise within 0.25 Hz 15 of 15 max error 0.0
+mixed 4 0 1.2000000000000002
+mixed 4 0.7853981633974483 1.2000000000000002
+mixed 4 1.5707963267948966 1.2000000000000002
+mixed 4.25 0 1.2000000000000002
+mixed 4.25 0.7853981633974483 1.2000000000000002
+mixed 4.25 1.5707963267948966 1.2000000000000002
+mixed 5 0 1.2000000000000002
+mixed 5 0.7853981633974483 1.2000000000000002
+mixed 5 1.5707963267948966 1.2000000000000002
+mixed 5.75 0 1.2000000000000002
+mixed 5.75 0.7853981633974483 1.2000000000000002
+mixed 5.75 1.5707963267948966 1.2000000000000002
+mixed 6 0 1.2000000000000002
+mixed 6 0.7853981633974483 1.2000000000000002
+mixed 6 1.5707963267948966 1.2000000000000002
+mixed within 0.25 Hz 0 of 15 max error 4.8
+
+Swift display check
+Passed synthetic Watch message round-trip and detector CSV contract.
+Passed server analysis result decoding.
+All invalid: No tremor detected
+Quiet: No tremor detected
+Labels distinguish unavailable from measured zero: false
+
+Duration with fixed decisions
+Run lengths 1 to 5: 5/5 pass.
+three_valid {"duration_s": 7.99, "rate_hz": 100.0, "analysed_s": 6.0, "tremor_s": 6.0, "tremor_fraction": 1.0, "episodes": [[0.0, 8.0]], "model": "test-stub"}
+no_valid {"duration_s": 8.49, "rate_hz": 94.1, "analysed_s": 0.0, "tremor_s": 0.0, "tremor_fraction": 0.0, "episodes": [], "model": "test-stub"}
+
+December 2 receiver request counts (query saved 2026-12-12 01:29:24 UTC)
+Requests for the same 2,453-row recording: {('POST', 'batch', '204'): 72, ('POST', 'complete', '204'): 1, ('GET', 'csv', '200'): 5}
+
+December 2 completed receiver export
+Watch 1 - Dec 2 1940 receiver export.csv
+190,163 bytes
+SHA-256 f1d10b019ba4f88e2695b61150c6b65b06158ec7fdbc1aa5c0ed326409cbe70a
