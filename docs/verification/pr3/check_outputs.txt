@@ -81,23 +81,6 @@ Run lengths 1 to 5: 5/5 pass.
 three_valid {"duration_s": 7.99, "rate_hz": 100.0, "analysed_s": 6.0, "tremor_s": 6.0, "tremor_fraction": 1.0, "episodes": [[0.0, 8.0]], "model": "test-stub"}
 no_valid {"duration_s": 8.49, "rate_hz": 94.1, "analysed_s": 0.0, "tremor_s": 0.0, "tremor_fraction": 0.0, "episodes": [], "model": "test-stub"}
 
-Python regression tests
-...........................                                              [100%]
-=============================== warnings summary ===============================
-tests/live/test_analyze.py::test_tremor_section_is_found_and_quiet_recording_is_clean
-tests/model/test_candidate_c.py::test_threshold_gives_the_requested_training_specificity
-tests/model/test_candidate_c.py::test_peak_outside_the_band_or_invalid_window_is_never_tremor
-  /opt/homebrew/lib/python3.14/site-packages/sklearn/linear_model/_logistic.py:1403: FutureWarning: 'penalty' was deprecated in version 1.8 and will be removed in 1.10. To avoid this warning, leave 'penalty' set to its default value and use 'l1_ratio' or 'C' instead. Use l1_ratio=0 instead of penalty='l2', l1_ratio=1 instead of penalty='l1', l1_ratio set to a float between 0 and 1 instead of penalty='elasticnet', and C=np.inf instead of penalty=None.
-    warnings.warn(
-
-tests/live/test_analyze.py: 21 warnings
-  /opt/homebrew/lib/python3.14/site-packages/joblib/numpy_pickle.py:207: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.
-  As an alternative, you can create a new view using np.reshape (with copy=False if needed).
-    array.shape = self.shape
-
--- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-27 passed, 24 warnings in 4.74s
-
 December 2 receiver request counts (query saved 2026-12-12 01:29:24 UTC)
 Requests for the same 2,453-row recording: {('POST', 'batch', '204'): 72, ('POST', 'complete', '204'): 1, ('GET', 'csv', '200'): 5}
 
